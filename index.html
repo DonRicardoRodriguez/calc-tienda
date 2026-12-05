@@ -2286,9 +2286,9 @@ $('lLock').addEventListener('click',()=>{$('lbody').style.display='none';$('lLoc
     $('escGen').disabled=false;
   });
 })();
-/* acceso discreto: tocar 5 veces seguidas el título para mostrar la sección de carga */
-{let n=0,t=null;document.querySelector('h1').addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>{n=0;},2000);
-  if(n>=5){n=0;const ld=$('ld');ld.style.display='';try{ld.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}setTimeout(()=>{try{$('lcode').focus();}catch(e){}},400);}});}
+/* acceso discreto: tocar 3 veces seguidas el círculo de Arteleki para mostrar la sección de carga */
+{let n=0,t=null;const hi0=document.querySelector('.hdr img');if(hi0){hi0.style.userSelect='none';hi0.style.webkitUserSelect='none';hi0.style.touchAction='manipulation';}(hi0||document.querySelector('h1')).addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>{n=0;},2000);
+  if(n>=3){n=0;const ld=$('ld');ld.style.display='';try{ld.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}setTimeout(()=>{try{$('lcode').focus();}catch(e){}},400);}});}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
@@ -2484,7 +2484,7 @@ initDb();
 $('bkOut').addEventListener('click',bkExport);$('bkIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f);});$('fbOutB').addEventListener('click',()=>{if(window.fbOut)window.fbOut();});
 /* ---------- revisar rótulo (foto + Claude) ---------- */
 let SMP=null,SCAN_BLOB=null,SCAN_R=null;
-(async()=>{try{if(window.claude&&claude.use){SMP=await claude.use('sample');}}catch(e){SMP=null;}if(!SMP)$('scanBtn').style.display='none';else{const cb=$('phCam');if(cb)cb.style.display='flex';}})();
+(async()=>{try{if(window.claude&&claude.use){SMP=await claude.use('sample');}}catch(e){SMP=null;}if(!SMP){let el=$('galPick5');while(el&&el.id!=='rtHoy'){el.style.display='none';el=el.nextElementSibling;}}else{const cb=$('phCam');if(cb)cb.style.display='flex';}})();
 $('scanBtn').addEventListener('click',()=>{try{rtHoyDraw();}catch(e){}$('scan').style.display='block';document.body.style.overflow='hidden';});
 $('scanX').addEventListener('click',()=>{$('scan').style.display='none';document.body.style.overflow='';});
 $('scanPick').addEventListener('click',()=>$('scanFile').click());
@@ -3602,7 +3602,7 @@ const sv2=async idx=>{if(!DOC)return;try{const f=await pdfFile(idx),dl=await cla
 $$('dcSv0').addEventListener('click',()=>sv2([0,1]));$$('dcSv1').addEventListener('click',()=>sv2([0]));$$('dcSv2').addEventListener('click',()=>sv2([1]));
 window.dcDocs={docSugef:docSugef,docCons:docCons};
 })();
-/* ===== Control de horas extras (función oculta: 3 toques en el círculo de Arteleki). Los datos quedan solo en este teléfono.
+/* ===== Control de horas extras (función oculta: 2 toques en el título). Los datos quedan solo en este teléfono.
    Modalidad: horario normal + por día se SUMA tiempo en la entrada (llegó antes) y en la salida (se quedó después) ===== */
 (function(){
 const q=id=>document.getElementById(id),E=t=>String(t==null?'':t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -3743,8 +3743,8 @@ function draw(){
   +(MULTI?'':'<button id="hxDelP" type="button" style="padding:10px;border-radius:12px;font:inherit;font-weight:700;border:1px solid #b33;cursor:pointer;width:100%;margin-top:8px;background:transparent;color:#e66">'+(DELP?'Toca otra vez para borrar a '+E(p.n)+' y sus registros':'Quitar a '+E(p.n))+'</button>');
   loadSaved();hint();}
 function open(){if(window.claude&&claude.fb&&!(window.FBU&&window.FBU.owner))return;load();if(!q('hxw'))mkWin();q('hxw').style.display='block';q('hxw').scrollTop=0;if(!SEL&&D.p.length)SEL=D.p[0].id;draw();}
-let tp=[];const hi=document.querySelector('.hdr img');
-if(hi){hi.style.userSelect='none';hi.style.webkitUserSelect='none';hi.addEventListener('click',()=>{const n=Date.now();tp=tp.filter(t=>n-t<2500);tp.push(n);if(tp.length>=3){tp=[];open();}});}
+let tp=[];const hi=document.querySelector('h1');
+if(hi){hi.style.userSelect='none';hi.style.webkitUserSelect='none';hi.style.touchAction='manipulation';hi.addEventListener('click',()=>{const n=Date.now();tp=tp.filter(t=>n-t<1500);tp.push(n);if(tp.length>=2){tp=[];open();}});}
 window.hxCalc=r=>ext(r);
 })();
 </script>
