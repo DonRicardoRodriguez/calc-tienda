@@ -2529,13 +2529,15 @@ $('scanFile').addEventListener('change',async e=>{
   scanRead();
 });
 const SCPROMPT='Eres un lector de rótulos de precios de una tienda de electrodomésticos en Costa Rica (colones ₡). En la foto hay un rótulo, impreso o escrito a mano. Extrae SOLO estos datos y responde únicamente con un JSON válido, sin texto extra:\n{"tipo":"OFERTA"|"BOMBAZO"|"OTRO","precio":número entero o null,"antes":número entero o null,"ahorro":número entero o null,"cuota":número entero o null,"codigo":"texto" o null,"vigencia":"texto" o null,"legible":true|false}\nReglas: el precio es el número grande principal. "tipo" es lo que dice el encabezado (¡OFERTA! o ¡BOMBAZO!); si no se ve, usa OTRO. En Costa Rica el punto o la coma separan miles (229.990 o 229,990 = 229990). "antes" es el precio anterior, "ahorre" va en ahorro, "cuota mensual" o "C. mensual" va en cuota. El código es el número cerca de "Código" o "Cod." (normalmente abajo a la derecha). Si un dato no se ve con claridad, pon null. No inventes valores.';
-async function scanAsk(blob){const {text}=await SMP(SCPROMPT,{images:[blob],modelTier:PTIER,cache:false});const m=text.match(/\{[\s\S]*\}/);if(!m)throw new Error('json');return JSON.parse(m[0]);}
+async function scanAsk(blob,tier){const {text}=await SMP(SCPROMPT,{images:[blob],modelTier:tier||PTIER,cache:false});const m=text.match(/\{[\s\S]*\}/);if(!m)throw new Error('json');return JSON.parse(m[0]);}
 async function scanRead(){
   $('scanOut').innerHTML='<div class="sc-msg">Claude está leyendo el rótulo…</div>';
   try{
     const {text}=await SMP(SCPROMPT,{images:[SCAN_BLOB],modelTier:PTIER,cache:false});
     const m=text.match(/\{[\s\S]*\}/);if(!m)throw new Error('json');
-    SCAN_R=JSON.parse(m[0]);scanShow();
+    SCAN_R=JSON.parse(m[0]);
+    if(PTIER==='quick'){let ok=false;try{const ev=scanEval(SCAN_R,undefined,false);ok=!!(ev&&ev.a);}catch(_){}if(!ok){try{$('scanOut').innerHTML='<div class="sc-msg">Leyendo con más cuidado…</div>';const r2=await scanAsk(SCAN_BLOB,'default');const e2=scanEval(r2,undefined,false);if(e2&&e2.a)SCAN_R=r2;}catch(_){}}}
+    scanShow();
   }catch(e){
     const c=e&&e.code;
     $('scanOut').innerHTML='<div class="sc-msg err">'+(c==='not_granted'?'No diste permiso para usar Claude. Vuelve a intentar y acepta.':c==='rate_limited'?'Demasiadas lecturas seguidas. Espera un momento.':'No se pudo leer el rótulo. Intenta otra foto más de frente y con buena luz.')+'</div>';
@@ -2811,7 +2813,7 @@ async function galAdd(e){
     for(;;){
       const x=GAL.find(y=>y.st==='wait');if(!x||stop)return;
       x.st='run';galRender();
-      try{const b=await scanResize(x.f);x.r=await scanAsk(b);x.ev=scanEval(x.r,undefined,false);x.st='ok';}
+      try{const b=await scanResize(x.f);x.r=await scanAsk(b);x.ev=scanEval(x.r,undefined,false);if(PTIER==='quick'&&(!x.ev||!x.ev.a)){try{const r2=await scanAsk(b,'default'),e2=scanEval(r2,undefined,false);if(e2&&e2.a){x.r=r2;x.ev=e2;}}catch(_){}}x.st='ok';}
       catch(er){
         x.st='err';x.msg=(er&&er.code)?('Claude: '+er.code):((er&&er.message)||'error');
         if(er&&er.code==='not_granted'){stop=true;GAL.forEach(y=>{if(y.st==='wait'){y.st='err';y.msg='sin permiso';}});galStat('No diste permiso para usar Claude. Vuelve a cargar las fotos y acepta.',true);}
