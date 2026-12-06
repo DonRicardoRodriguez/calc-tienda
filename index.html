@@ -3493,8 +3493,9 @@ w.innerHTML='<div style="max-width:560px;margin:0 auto"><div style="display:flex
 +'<div style="margin-top:12px;font-weight:800">💾 Guardar en el teléfono</div>'
 +'<button id="dcSv0" type="button" '+B+'background:var(--ac);color:#2a1305">PDF con ambos documentos (2 páginas)</button>'
 +'<div style="display:flex;gap:8px"><button id="dcSv1" type="button" '+B+'background:transparent;color:var(--ac)">Solo SUGEF</button><button id="dcSv2" type="button" '+B+'background:transparent;color:var(--ac)">Solo consentimiento</button></div>'
-+'<button id="dcAuto" type="button" disabled '+B+'background:transparent;color:var(--mu);opacity:.65;border-color:var(--bd)">🖨️ Imprimir automático desde la app (próximamente)</button>'
-+'<div class="sc-note" style="margin-top:8px">Para guardar como PDF: «Imprimir» y en el diálogo del teléfono elige «Guardar como PDF». Si la impresora Ricoh aparece en esa lista, imprime directo.</div></div></div>';
++'<button id="dcAuto" type="button" '+B+'background:var(--ac);color:#2a1305">🖨️ Imprimir ambos documentos</button>'
++'<div style="display:flex;gap:8px"><button id="dcP1" type="button" '+B+'background:transparent;color:var(--ac)">🖨️ Solo SUGEF</button><button id="dcP2" type="button" '+B+'background:transparent;color:var(--ac)">🖨️ Solo consentimiento</button></div>'
++'<div class="sc-note" style="margin-top:8px">«Imprimir» abre el diálogo del teléfono: elige la impresora Ricoh, o «Guardar como PDF».</div></div></div>';
 document.body.appendChild(w);
 const $$=id=>w.querySelector('#'+id);let MODE='q',TEdit=false,DOC=null;
 const sv=()=>{try{return JSON.parse(localStorage.getItem('dc1')||'{}');}catch(e){return {};}};
@@ -3625,6 +3626,7 @@ function mkPdf(jp){const enc=new TextEncoder(),parts=[],offs=[];let off=0;const 
 const pdfFile=async idx=>{const jp=await Promise.all(idx.map(i=>DOC.b[i].arrayBuffer().then(b=>new Uint8Array(b))));const nm=(idx.length>1?'documentos-credito-':idx[0]?'consentimiento-':'sugef-')+(DOC.d.ced||'cliente')+'.pdf';return new File([mkPdf(jp)],nm,{type:'application/pdf'});};
 $$('dcShare').addEventListener('click',async()=>{if(!DOC)return;try{const f=[await pdfFile([0,1])];if(navigator.canShare&&navigator.canShare({files:f})){await navigator.share({files:f,title:'Documentos del crédito'});return;}throw 0;}catch(x){if(x&&x.name==='AbortError')return;$$('dcMsg').textContent='Este navegador no deja compartir desde aquí. Usa «Guardar en el teléfono» o «Imprimir» ▸ «Guardar como PDF», y ábrelo con la app de Ricoh.';}});
 const sv2=async idx=>{if(!DOC)return;try{const f=await pdfFile(idx),dl=await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:f.name,data:f});$$('dcMsg').textContent='PDF guardado: '+f.name+'. Ábrelo con la app de Ricoh para imprimirlo.';}catch(x){if(x&&x.code==='declined'){$$('dcMsg').textContent='Descarga cancelada.';return;}$$('dcMsg').textContent='Este dispositivo no tiene permiso para descargar desde aquí. Usa «Imprimir» ▸ «Guardar como PDF».';}};
+$$('dcAuto').addEventListener('click',()=>prn([0,1]));$$('dcP1').addEventListener('click',()=>prn([0]));$$('dcP2').addEventListener('click',()=>prn([1]));
 $$('dcSv0').addEventListener('click',()=>sv2([0,1]));$$('dcSv1').addEventListener('click',()=>sv2([0]));$$('dcSv2').addEventListener('click',()=>sv2([1]));
 window.dcDocs={docSugef:docSugef,docCons:docCons};
 })();
@@ -3773,5 +3775,21 @@ let tp=[];const hi=document.querySelector('h1');
 if(hi){hi.style.userSelect='none';hi.style.webkitUserSelect='none';hi.style.touchAction='manipulation';hi.addEventListener('click',()=>{const n=Date.now();tp=tp.filter(t=>n-t<1500);tp.push(n);if(tp.length>=2){tp=[];open();}});}
 window.hxCalc=r=>ext(r);
 })();
+</script>
+<script>
+/* botón atrás del teléfono: cierra la pantalla de encima en vez de salir de la app */
+(function(){try{
+const IDS=[['scan','#scanX'],['rv','#rvX'],['ph','#phX'],['phRot','#phRotX'],['phLb',null],['prm','#prX'],['dcw','#dcX'],['hxw','#hxX'],['cw','#cwx'],['kpm','#kpX']];
+const vis=el=>!!el&&getComputedStyle(el).display!=='none';
+const opn=()=>IDS.map(a=>({el:document.getElementById(a[0]),c:a[1]})).filter(o=>vis(o.el));
+const top=()=>{const a=opn();if(!a.length)return null;a.sort((x,y)=>(+getComputedStyle(y.el).zIndex||0)-(+getComputedStyle(x.el).zIndex||0));return a[0];};
+let D=0,IGN=false,tm=0;
+const sync=()=>{const n=opn().length;if(n>D){for(let i=D;i<n;i++)history.pushState({ov:i+1},'');D=n;}else if(n<D){const k=D-n;D=n;IGN=true;history.go(-k);}};
+const later=()=>{clearTimeout(tm);tm=setTimeout(sync,60);};
+window.addEventListener('popstate',()=>{if(IGN){IGN=false;return;}const t=top();if(!t)return;D=Math.max(0,D-1);
+  const b=t.c&&document.querySelector(t.c);if(b)b.click();else t.el.style.display='none';later();});
+new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['style']});
+document.addEventListener('click',later,true);
+}catch(e){}})();
 </script>
 </body></html>
