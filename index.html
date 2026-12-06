@@ -458,7 +458,23 @@ body{padding-bottom:100px!important}
 
 <div id="cw" style="display:none"><div class="cwi"><div class="cwh"><b id="cwt">Comparar celulares</b><button class="fc" id="cwx">✕ Cerrar</button></div><div id="cwb"></div></div></div>
 <div id="toast" role="status"></div><div id="kpm"><div class="kpb"><b id="kpT"></b><input id="kpI" type="password" inputmode="numeric" autocomplete="off" placeholder="Contraseña"><div id="kpE"></div><div class="kpr"><button id="kpX" type="button">Cancelar</button><button id="kpOk" type="button">Aceptar</button></div></div></div>
-<script>window.FB_CFG={"apiKey": "AIzaSyA9yvQAXfs7ZdSkOofDBkmQvRQGgCRworY", "authDomain": "artelec-calculadora.firebaseapp.com", "projectId": "artelec-calculadora", "storageBucket": "artelec-calculadora.firebasestorage.app", "messagingSenderId": "436679172138", "appId": "1:436679172138:web:c60c925f42c9719659e353"};window.FB_OWNER="donaldo.rodriguez.11@gmail.com";window.claude={fb:1,use:async function(n){if(n!=='downloads')return null;return{save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]);var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}};}};</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
+<script>window.FB_CFG={"apiKey": "AIzaSyA9yvQAXfs7ZdSkOofDBkmQvRQGgCRworY", "authDomain": "artelec-calculadora.firebaseapp.com", "projectId": "artelec-calculadora", "storageBucket": "artelec-calculadora.firebasestorage.app", "messagingSenderId": "436679172138", "appId": "1:436679172138:web:c60c925f42c9719659e353"};window.FB_OWNER="donaldo.rodriguez.11@gmail.com";window.AI_URL="https://artelec-ia.donaldo-rodriguez-11.workers.dev";
+(function(){
+function b64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]);};r.onerror=rej;r.readAsDataURL(b);});}
+var smp=async function(input,opts){opts=opts||{};
+ var auth=window.FBAUTH;if(!auth||!auth.currentUser)throw new Error('Inicia sesión para usar esta función.');
+ var tok=await auth.currentUser.getIdToken();var imgs=[];
+ for(var b of (opts.images||[]))imgs.push({type:b.type||'image/jpeg',data:await b64(b)});
+ var prompt=typeof input==='string'?input:input.map(function(m){return m.content;}).join('\n');
+ var r=await fetch(window.AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({prompt:prompt,images:imgs,tier:opts.modelTier==='quick'?'quick':'default'})});
+ var j=await r.json().catch(function(){return {};});
+ if(!r.ok)throw new Error(j.error||('Error '+r.status));
+ return {text:j.text||'',truncated:false};};
+smp.limits=async function(){return {images:true};};
+smp.json=async function(i,o){return JSON.parse((await smp(i,o)).text);};
+var dl={save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]);var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}};
+window.claude={fb:1,use:async function(n){return n==='downloads'?dl:n==='sample'?smp:null;}};
+})();</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
 <script>
 let CAT={};let PN={};let PUSH=null;let IMGS={};let ATTR={};
 const normalOf=c=>PN[c]?PN[c][1]:(CAT[c]?CAT[c][1]:0);
@@ -2378,6 +2394,7 @@ async function fbDB(){
       catch(e){const c=e&&e.code||'';m.textContent=c==='auth/network-request-failed'?'Sin conexión. Revisa tu internet.':c==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':'Correo o contraseña incorrectos.';b.disabled=false;}});});
     ov.remove();
   }
+  window.FBAUTH=auth;
   const email=String(u.email||'').toLowerCase(),owner=email===String(window.FB_OWNER||'').toLowerCase();
   window.FBU={email,owner};
   const wrap=s=>({exists:s.exists(),metadata:s.metadata,data:()=>JSON.parse(s.data().j)});
